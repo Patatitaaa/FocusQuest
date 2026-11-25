@@ -1,12 +1,12 @@
 import json 
 
-def guardar_tareas(tareas):
-    with open('tareas.json', 'w', encoding='utf-8') as archivo:
+def guardar_tareas(tareas, ruta='tareas.json'):
+    with open(ruta, 'w', encoding='utf-8') as archivo:
         json.dump(tareas, archivo, ensure_ascii=False, indent=4)
 
-def cargar_tareas():
+def cargar_tareas(ruta='tareas.json'):
     try:
-        with open('tareas.json', 'r', encoding='utf-8') as archivo:
+        with open(ruta, 'r', encoding='utf-8') as archivo:
             datos = json.load(archivo)
 
             if isinstance(datos, list):
@@ -24,7 +24,7 @@ def cargar_tareas():
         return []
 
 def anadir_tarea(tareas, tarea):
-    if tarea == '':
+    if not tarea.strip():
         return 'vacía'
     elif tarea in tareas:
         return 'dupe'
@@ -45,16 +45,15 @@ def mostrar_tareas(tareas):
     if len(tareas) == 0:
         print('No tienes tareas que mirar!')
     else:
-        for i in tareas:
-            print('TAREA nª', cont, i)
-            cont += 1
+        for cont, tarea in enumerate(tareas, start=1):
+            print('TAREA nª', cont, tarea)
 
 def mostrar_menu():
     print('*1 - AÑADIR UNA TAREA A LA LISTA*')
     print('*2 . ELIMINAR UNA TAREA DE LA LISTA*')
     print('*3 - MIRAR TU LISTA DE TAREAS*')
     print('*0 - SALIR DE FOCUSQUEST*')
-    print('Disclaimer: cualquier otro número que no sea 1 2 y 3 no obtendrá respuesta')
+    print('Selecciona una opción válida: 0, 1, 2 o 3.')
 
 def main(tareas):
 
@@ -82,7 +81,7 @@ def main(tareas):
                 print('No tienes tareas que eliminar!')
             else:
                 elim = input('¿Qué tarea quieres eliminar?').strip()
-                if eliminar_tarea(tareas, elim) == True:
+                if eliminar_tarea(tareas, elim):
                     print('La tarea', elim, 'se ha eliminado.')
                 else:
                     print('La tarea no se ha encontrado.')
