@@ -1,52 +1,6 @@
-import json 
+from almacenamiento import cargar_tareas
 
-def guardar_tareas(tareas, ruta='tareas.json'):
-    with open(ruta, 'w', encoding='utf-8') as archivo:
-        json.dump(tareas, archivo, ensure_ascii=False, indent=4)
 
-def cargar_tareas(ruta='tareas.json'):
-    try:
-        with open(ruta, 'r', encoding='utf-8') as archivo:
-            datos = json.load(archivo)
-
-            if isinstance(datos, list):
-                if all(isinstance(tarea, str) for tarea in datos):
-                    return datos
-
-            print('Error: el archivo no contiene una lista válida de tareas.')
-            return []
-
-    except FileNotFoundError:
-        return []
-
-    except json.JSONDecodeError:
-        print('Error: el archivo JSON está vacío o tiene un formato incorrecto.')
-        return []
-
-def anadir_tarea(tareas, tarea):
-    if not tarea.strip():
-        return 'vacía'
-    elif tarea in tareas:
-        return 'dupe'
-    else:
-        tareas.append(tarea)
-        guardar_tareas(tareas)
-        return 'anadida'
-
-def eliminar_tarea(tareas, elim):
-    if elim in tareas:
-        tareas.remove(elim)
-        guardar_tareas(tareas)
-        return True
-    return False
-
-def mostrar_tareas(tareas):
-    cont = 1
-    if len(tareas) == 0:
-        print('No tienes tareas que mirar!')
-    else:
-        for cont, tarea in enumerate(tareas, start=1):
-            print('TAREA nª', cont, tarea)
 
 def mostrar_menu():
     print('*1 - AÑADIR UNA TAREA A LA LISTA*')
@@ -67,7 +21,7 @@ def main(tareas):
 
     while res != '0':
         if res == '1':
-            while input('¿Quieres añadir una tarea?').strip() == 'sí':
+            while input('¿Quieres añadir una tarea?').strip().lower() == 'sí':
                 tarea = input('describe la tarea:').strip()
                 resultado = anadir_tarea(tareas, tarea)
                 if resultado == 'anadida':
@@ -76,6 +30,8 @@ def main(tareas):
                     print('La tarea ya existe.')
                 elif resultado == 'vacía':
                     print('La tarea no tiene contenido.')
+                elif resultado == 'error':
+                    print('No se ha añadido la tarea.')
         elif res == '2':
             if len(tareas) == 0:
                 print('No tienes tareas que eliminar!')

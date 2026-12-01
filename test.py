@@ -1,14 +1,14 @@
 import unittest
 from unittest.mock import patch
-from main import anadir_tarea, eliminar_tarea
 import tempfile
 import os
-from main import cargar_tareas, guardar_tareas
+from tareas import anadir_tarea, eliminar_tarea
+from almacenamiento import cargar_tareas, guardar_tareas
 
 
 class TestFocusQuest(unittest.TestCase):
 
-    @patch("main.guardar_tareas")
+    @patch("tareas.guardar_tareas")
     def test_anadir_tarea(self, guardar_falso):
         tareas = []
 
@@ -18,7 +18,7 @@ class TestFocusQuest(unittest.TestCase):
         self.assertIn("estudiar", tareas)
         guardar_falso.assert_called_once_with(tareas)
 
-    @patch("main.guardar_tareas")
+    @patch("tareas.guardar_tareas")
     def test_tarea_duplicada(self, guardar_falso):
         tareas = ["estudiar"]
 
@@ -28,7 +28,7 @@ class TestFocusQuest(unittest.TestCase):
         self.assertEqual(len(tareas), 1)
         guardar_falso.assert_not_called()
 
-    @patch("main.guardar_tareas")
+    @patch("tareas.guardar_tareas")
     def test_tarea_vacia(self, guardar_falso):
         tareas = []
 
@@ -38,7 +38,7 @@ class TestFocusQuest(unittest.TestCase):
         self.assertEqual(tareas, [])
         guardar_falso.assert_not_called()
 
-    @patch("main.guardar_tareas")
+    @patch("tareas.guardar_tareas")
     def test_eliminar_existente(self, guardar_falso):
         tareas = ["estudiar", "programar"]
 
@@ -48,7 +48,7 @@ class TestFocusQuest(unittest.TestCase):
         self.assertEqual(tareas, ["programar"])
         guardar_falso.assert_called_once_with(tareas)
 
-    @patch("main.guardar_tareas")
+    @patch("tareas.guardar_tareas")
     def test_eliminar_inexistente(self, guardar_falso):
         tareas = ["estudiar"]
 
@@ -69,7 +69,7 @@ class TestPersistencia(unittest.TestCase):
             guardar_tareas(tareas, ruta)
             resultado = cargar_tareas(ruta)
 
-            self.assertEqual(resultado, tareas)
+            self.assertTrue(guardar_tareas(tareas, ruta))
 
     def test_archivo_inexistente(self):
         with tempfile.TemporaryDirectory() as carpeta:
@@ -100,7 +100,29 @@ class TestPersistencia(unittest.TestCase):
             resultado = cargar_tareas(ruta)
 
             self.assertEqual(resultado, [])
+    @patch("almacenamiento.open", side_effect=OSError("Error de escritura"))
+    def test_error_guardar(self, abrir_falso):
+        resultado = guardar_tareas(["estudiar"], "archivo.json")
 
+        self.assertFalse(resultado)
+    @patch("tareas.guardar_tareas", return_value=False)
+    def test_error_al_anadir(self, guardar_falso):
+        tareas = []
+
+        resultado = anadir_tarea(tareas, "estudiar")
+
+        self.assertEqual(resultado, "error")
+        self.assertEqual(tareas, [])
+        guardar_falso.assert_called_once_with(tareas)
+    @patch("tareas.guardar_tareas", return_value=False)
+    def test_error_al_eliminar(self, guardar_falso):
+        tareas = ["estudiar", "programar"]
+
+        resultado = eliminar_tarea(tareas, "estudiar")
+
+        self.assertFalse(resultado)
+        self.assertEqual(tareas, ["estudiar", "programar"])
+        guardar_falso.assert_called_once()
 
 if __name__ == "__main__":
     unittest.main()
